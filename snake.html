@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Snake</title>
+<style>
+body { margin: 0; background: #000; }
+canvas { display: block; margin: auto; background: #111; }
+</style>
+</head>
+<body>
+<canvas id="c" width="640" height="640"></canvas>
+<script>
+let c = document.getElementById('c'),
+    x = c.getContext('2d'),
+    s = 20,
+    r = c.width / s,
+    y = [{x: 10, y: 10}],
+    d = {x: 1, y: 0},
+    f = rand();
+
+function rand() {
+  return { x: Math.floor(Math.random()*r), y: Math.floor(Math.random()*r) };
+}
+
+function drawCell(x0, y0, color) {
+  x.fillStyle = color;
+  x.fillRect(x0*s, y0*s, s, s);
+}
+
+function draw() {
+  for (let i = 0; i < r; i++)
+    for (let j = 0; j < r; j++)
+      drawCell(i, j, (i+j)%2 ? '#222' : '#111');
+
+  drawCell(f.x, f.y, 'red');
+  y.forEach((p, i) => drawCell(p.x, p.y, i ? 'lime' : 'limegreen'));
+}
+
+function step() {
+  let h = { x: (y[0].x + d.x + r) % r, y: (y[0].y + d.y + r) % r };
+  if (y.some(p => p.x === h.x && p.y === h.y)) return alert("Game Over!");
+  y.unshift(h);
+  if (h.x === f.x && h.y === f.y) f = rand(); else y.pop();
+  draw();
+}
+
+onkeydown = e => {
+  if (e.key === 'ArrowUp' && !d.y) d = {x: 0, y: -1};
+  if (e.key === 'ArrowDown' && !d.y) d = {x: 0, y: 1};
+  if (e.key === 'ArrowLeft' && !d.x) d = {x: -1, y: 0};
+  if (e.key === 'ArrowRight' && !d.x) d = {x: 1, y: 0};
+};
+
+setInterval(step, 150);
+</script>
+</body>
+</html>
